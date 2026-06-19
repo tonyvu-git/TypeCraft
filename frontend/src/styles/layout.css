@@ -1,0 +1,222 @@
+/* ================================================
+   APP LAYOUT
+   ================================================ */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, #9e7345 0%, var(--mc-dirt) 40%, var(--mc-dirt-dark) 100%);
+  border-bottom: var(--pixel-border);
+  box-shadow: 0 4px 0 #000, 0 6px 12px rgba(0,0,0,0.4);
+  z-index: 10;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 100px;
+  overflow: hidden;
+  opacity: 1;
+}
+
+.navbar-brand {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  color: var(--mc-gold);
+  text-shadow: 2px 2px 0px #000, 0 0 20px rgba(255, 215, 0, 0.3);
+  letter-spacing: 2px;
+}
+
+.navbar-user {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  font-size: 20px;
+}
+
+.navbar-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.stat-badge {
+  background: rgba(0,0,0,0.4);
+  border: 2px solid rgba(255,255,255,0.15);
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-badge .stat-icon { font-size: 16px; }
+.stat-badge .stat-value { color: var(--mc-gold); font-weight: bold; }
+
+/* SIDEBAR */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 220px;
+  background: linear-gradient(180deg, var(--mc-wood) 0%, #a07840 100%);
+  border-right: var(--pixel-border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 4px 0 0 #000;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.app-container.game-mode .sidebar {
+  width: 60px;
+}
+
+.app-container.game-mode .sidebar:hover {
+  width: 220px;
+}
+
+.sidebar-icon {
+  display: inline-block;
+  width: 28px;
+  text-align: center;
+}
+
+.sidebar-text {
+  transition: opacity 0.2s ease;
+  opacity: 1;
+}
+
+.app-container.game-mode .sidebar:not(:hover) .sidebar-text {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  color: #2a1800;
+  text-decoration: none;
+  border: 2px solid transparent;
+  font-size: 22px;
+  transition: all 0.1s;
+}
+
+.sidebar-play-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 !important;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(0,0,0,0.12);
+  border: 2px solid rgba(0,0,0,0.2);
+  transform: translateX(4px);
+}
+
+.sidebar-link.active {
+  background-color: rgba(0,0,0,0.2);
+  border: 2px solid rgba(0,0,0,0.3);
+}
+
+.sidebar-divider {
+  height: 2px;
+  background: rgba(0,0,0,0.2);
+  margin: 8px 0;
+}
+
+/* CONTENT AREA */
+.content-area {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  position: relative;
+  background-color: var(--mc-dark-bg);
+  /* Animated scrolling pixel starfield */
+  background-image:
+    radial-gradient(2px 2px at 40px 60px, #ccc, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 150px 20px, #888, rgba(0,0,0,0)),
+    radial-gradient(3px 3px at 80px 140px, #aaa, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 190px 180px, #fff, rgba(0,0,0,0)),
+    radial-gradient(4px 4px at 250px 90px, #555, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 300px 220px, #999, rgba(0,0,0,0));
+  background-size: 350px 350px;
+  animation: driftBg 30s linear infinite;
+}
+
+@keyframes driftBg {
+  0% { background-position: 0 0; }
+  100% { background-position: -350px 350px; }
+}
+
+/* ================================================
+   LOGIN PAGE
+   ================================================ */
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  position: relative;
+  background-color: var(--mc-darker-bg);
+  /* A slightly faster/denser starfield for the login page */
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 90px 80px, #888, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 160px 120px, #aaa, rgba(0,0,0,0)),
+    radial-gradient(4px 4px at 220px 40px, #666, rgba(0,0,0,0)),
+    radial-gradient(3px 3px at 280px 190px, #ccc, rgba(0,0,0,0));
+  background-size: 300px 300px;
+  animation: driftBgLogin 20s linear infinite;
+}
+
+@keyframes driftBgLogin {
+  0% { background-position: 0 0; }
+  100% { background-position: -300px 300px; }
+}
+
+.login-box {
+  width: 420px;
+  text-align: center;
+}
+
+.login-box .login-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  color: var(--mc-gold);
+  text-shadow: 2px 2px 0 #000, 0 0 30px rgba(255,215,0,0.2);
+  margin-bottom: 24px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  background: #e8e8e8;
+  border: var(--pixel-border);
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.2);
+  outline: none;
+  margin-bottom: 12px;
+}
+
+.login-box input:focus {
+  background: #fff;
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.1), 0 0 0 2px var(--mc-grass);
+}
+

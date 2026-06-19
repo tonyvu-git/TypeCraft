@@ -1,0 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+:root {
+  /* Minecraft palette */
+  --mc-grass: #5B8731;
+  --mc-grass-light: #7bc143;
+  --mc-dirt: #866043;
+  --mc-dirt-dark: #6b4d35;
+  --mc-stone: #7D7D7D;
+  --mc-stone-light: #a0a0a0;
+  --mc-wood: #B8945F;
+  --mc-dark-bg: #131313;
+  --mc-darker-bg: #0a0a0a;
+  --mc-text: #FFFFFF;
+  --mc-border: #000000;
+  --mc-gold: #FFD700;
+  --mc-diamond: #5ce1e6;
+  --mc-redstone: #ff4444;
+  --mc-emerald: #50c878;
+  --mc-lapis: #4466ff;
+
+  /* Rarity colors */
+  --rarity-common: #aaaaaa;
+  --rarity-rare: #5555ff;
+  --rarity-epic: #aa00ff;
+  --rarity-legendary: #ffaa00;
+
+  --pixel-border: 4px solid var(--mc-border);
+  --pixel-shadow: 4px 4px 0px rgba(0, 0, 0, 0.6);
+  --pixel-shadow-lg: 6px 6px 0px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'VT323', monospace;
+  background-color: var(--mc-darker-bg);
+  color: var(--mc-text);
+  font-size: 24px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: normal;
+  text-shadow: 2px 2px 0px #000;
+}
+
+/* ================================================
+   PIXEL BUTTON
+   ================================================ */
+.btn-pixel {
+  background-color: var(--mc-stone);
+  color: white;
+  border: var(--pixel-border);
+  padding: 10px 20px;
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow:
+    inset -4px -4px 0px rgba(0, 0, 0, 0.35),
+    inset 4px 4px 0px rgba(255, 255, 255, 0.25),
+    var(--pixel-shadow);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: transform 0.08s, box-shadow 0.08s;
+  position: relative;
+  image-rendering: pixelated;
+}
+
+.btn-pixel:hover {
+  background-color: var(--mc-stone-light);
+  transform: translateY(-2px);
+  box-shadow:
+    inset -4px -4px 0px rgba(0, 0, 0, 0.35),
+    inset 4px 4px 0px rgba(255, 255, 255, 0.25),
+    var(--pixel-shadow-lg);
+}
+
+.btn-pixel:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 4px 4px 0px rgba(0, 0, 0, 0.35),
+    inset -4px -4px 0px rgba(255, 255, 255, 0.25);
+}
+
+.btn-pixel.primary {
+  background-color: var(--mc-grass);
+  background-image: linear-gradient(180deg, var(--mc-grass-light) 0%, var(--mc-grass) 100%);
+}
+.btn-pixel.primary:hover {
+  background-color: var(--mc-grass-light);
+}
+
+.btn-pixel.danger {
+  background-color: var(--mc-redstone);
+}
+
+/* ================================================
+   PIXEL PANEL
+   ================================================ */
+.panel-pixel {
+  background-color: #c6c6c6;
+  border: var(--pixel-border);
+  padding: 20px;
+  color: #1a1a1a;
+  box-shadow:
+    inset -4px -4px 0px rgba(0, 0, 0, 0.25),
+    inset 4px 4px 0px rgba(255, 255, 255, 0.7),
+    var(--pixel-shadow);
+}
+
+.panel-pixel h2 {
+  color: #333;
+  text-shadow: none;
+  border-bottom: 3px solid #888;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  font-size: 28px;
+}
+
+.panel-dark {
+  background-color: #2a2a2a;
+  border: var(--pixel-border);
+  padding: 20px;
+  color: #ddd;
+  box-shadow:
+    inset -4px -4px 0px rgba(0, 0, 0, 0.5),
+    inset 4px 4px 0px rgba(255, 255, 255, 0.1),
+    var(--pixel-shadow);
+}
+
+.panel-dark h2 {
+  color: var(--mc-gold);
+  border-bottom: 3px solid #555;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+/* ================================================
+   UTILITIES
+   ================================================ */
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.gap-6 { gap: 24px; }
+.gap-4 { gap: 16px; }
+.gap-3 { gap: 12px; }
+.gap-2 { gap: 8px; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.items-center { align-items: center; }
+.mt-4 { margin-top: 16px; }
+.mt-2 { margin-top: 8px; }
+.text-center { text-align: center; }
+.w-full { width: 100%; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: #1a1a1a; }
+::-webkit-scrollbar-thumb { background: #555; border: 2px solid #1a1a1a; }
+::-webkit-scrollbar-thumb:hover { background: #777; }
+

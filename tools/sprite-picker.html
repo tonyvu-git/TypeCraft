@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { background: #222; color: white; padding: 20px; font-family: sans-serif; }
+  .grid-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+    background: url('items1.webp') top left no-repeat;
+    /* Adjust these to match the image dimensions exactly */
+  }
+  .grid-cell {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-sizing: border-box;
+    cursor: crosshair;
+  }
+  .grid-cell:hover {
+    border-color: yellow;
+    background: rgba(255,255,0,0.3);
+  }
+  #output {
+    white-space: pre-wrap;
+    background: #000;
+    padding: 10px;
+    border: 1px solid #555;
+    min-height: 100px;
+  }
+</style>
+</head>
+<body>
+  <h2>items1.webp</h2>
+  <div id="container1" class="grid-container">
+    <img src="items1.webp" id="img1" style="display:block; opacity: 0.5;" />
+  </div>
+  
+  <h2>items2.webp</h2>
+  <div id="container2" class="grid-container" style="background-image: url('items2.webp');">
+    <img src="items2.webp" id="img2" style="display:block; opacity: 0.5;" />
+  </div>
+
+  <h2>Selected Items</h2>
+  <div id="output"></div>
+
+  <script>
+    function setupGrid(containerId, imgId, imageFile) {
+      const img = document.getElementById(imgId);
+      const container = document.getElementById(containerId);
+      
+      img.onload = () => {
+        const cols = 32; // we assumed 32 columns
+        const tileW = img.naturalWidth / cols;
+        const tileH = tileW; // assume square tiles
+        const rows = Math.floor(img.naturalHeight / tileH);
+        
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const div = document.createElement('div');
+            div.className = 'grid-cell';
+            div.style.left = (c * tileW) + 'px';
+            div.style.top = (r * tileH) + 'px';
+            div.style.width = tileW + 'px';
+            div.style.height = tileH + 'px';
+            
+            div.title = `Col: ${c}, Row: ${r}`;
+            div.onclick = () => {
+              const out = document.getElementById('output');
+              const name = prompt("Enter item name for this tile:");
+              if (name) {
+                out.innerText += `\n'${name}': { file: '${imageFile}', col: ${c}, row: ${r} },`;
+              }
+            };
+            container.appendChild(div);
+          }
+        }
+      };
+    }
+    setupGrid('container1', 'img1', 'items1.webp');
+    setupGrid('container2', 'img2', 'items2.webp');
+  </script>
+</body>
+</html>

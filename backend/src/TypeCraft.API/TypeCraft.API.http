@@ -1,0 +1,6 @@
+@TypeCraft.API_HostAddress = http://localhost:5058
+
+GET {{TypeCraft.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

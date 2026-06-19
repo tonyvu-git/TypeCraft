@@ -1,0 +1,5 @@
+$def387dd-19f5-4188-9a8a-327f4f5cc078²¶1vector ÿÿÿÿÿÿÿÿÿ*fixed_size_list:float:3008%
+session_id ÿÿÿÿÿÿÿÿÿ*string08"user_id ÿÿÿÿÿÿÿÿÿ*string08label ÿÿÿÿÿÿÿÿÿ*int808$
+confidence ÿÿÿÿÿÿÿÿÿ*float08$	timestamp ÿÿÿÿÿÿÿÿÿ*string08"'
+lance.auto_cleanup.older_than14days"!
+lance.auto_cleanup.interval20

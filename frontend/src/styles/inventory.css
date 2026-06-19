@@ -1,0 +1,565 @@
+/* ================================================
+   INVENTORY GRID
+   ================================================ */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 64px);
+  gap: 4px;
+  justify-content: center;
+}
+
+.inv-slot {
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: #8b8b8b;
+  border: 4px solid;
+  border-color: #373737 #fff #fff #373737;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.inv-slot:hover {
+  background-color: #9c9c9c;
+  z-index: 2;
+}
+
+.inv-slot.has-item {
+  background-color: #8b8b8b;
+}
+
+.inv-slot .item-icon {
+  font-size: 28px;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+}
+
+.inv-slot .item-qty {
+  position: absolute;
+  bottom: -2px;
+  right: 2px;
+  font-size: 16px;
+  font-family: 'VT323', monospace;
+  color: white;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  font-weight: normal;
+  z-index: 5;
+}
+
+.inv-slot .item-label {
+  font-size: 11px;
+  text-align: center;
+  color: #ddd;
+  line-height: 1;
+}
+
+/* Rarity Glow -> Sharp inner borders */
+.inv-slot.rarity-common { }
+.inv-slot.rarity-rare { box-shadow: inset 0 0 0 3px #5555ff; }
+.inv-slot.rarity-epic { box-shadow: inset 0 0 0 3px #aa00ff; }
+.inv-slot.rarity-legendary { box-shadow: inset 0 0 0 3px #ffaa00; }
+
+/* ================================================
+   CRAFTING TABLE
+   ================================================ */
+.crafting-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resource-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,0,0,0.3);
+  border: 2px solid #555;
+  padding: 8px 16px;
+  font-size: 20px;
+}
+
+.resource-icon { font-size: 24px; }
+.resource-name { color: #ccc; }
+.resource-qty { color: var(--mc-gold); font-weight: bold; }
+
+.crafting-recipe-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.crafting-recipe-card {
+  background: #1e1e1e;
+  border: 3px solid #444;
+  padding: 20px;
+  transition: all 0.15s;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.4), inset 3px 3px 0 rgba(255,255,255,0.05), var(--pixel-shadow);
+}
+
+.crafting-recipe-card:hover:not(.disabled) {
+  border-color: var(--mc-gold);
+  box-shadow: 0 0 20px rgba(255,215,0,0.15), var(--pixel-shadow);
+  transform: translateY(-2px);
+}
+
+.crafting-recipe-card.disabled {
+  opacity: 0.5;
+  filter: grayscale(0.3);
+}
+
+.recipe-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #333;
+}
+
+.recipe-result-icon { font-size: 40px; }
+.recipe-result-name {
+  font-size: 26px;
+  color: var(--mc-gold);
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+.recipe-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recipe-req {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #444;
+  font-size: 18px;
+}
+
+.recipe-req.has-enough { border-color: var(--mc-grass); color: #aaffaa; }
+.recipe-req.not-enough { border-color: var(--mc-redstone); color: #ffaaaa; }
+.req-qty { font-weight: bold; }
+
+.recipe-challenge-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #aaa;
+  padding: 6px 0;
+}
+
+.challenge-preview-words {
+  color: var(--mc-diamond);
+  font-size: 18px;
+}
+
+/* Typing Challenge Modal */
+.crafting-challenge-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeInUp 0.2s ease-out;
+}
+
+.crafting-challenge-modal {
+  width: 520px;
+  max-width: 90vw;
+  text-align: center;
+  border: 3px solid var(--mc-gold) !important;
+  box-shadow: 0 0 40px rgba(255,215,0,0.2), var(--pixel-shadow) !important;
+}
+
+.challenge-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.challenge-word {
+  padding: 6px 14px;
+  background: rgba(0,0,0,0.4);
+  border: 2px solid #555;
+  font-size: 22px;
+  color: #888;
+  transition: all 0.2s;
+}
+
+.challenge-word.active {
+  border-color: var(--mc-gold);
+  color: var(--mc-gold);
+  background: rgba(255,215,0,0.1);
+  box-shadow: 0 0 12px rgba(255,215,0,0.2);
+  animation: keyPulse 1.5s ease-in-out infinite;
+}
+
+.challenge-word.done {
+  border-color: var(--mc-grass);
+  color: var(--mc-grass);
+  background: rgba(80,200,120,0.1);
+}
+
+.challenge-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  background: #1a1a1a;
+  color: white;
+  border: 3px solid var(--mc-gold);
+  text-align: center;
+  outline: none;
+  box-shadow: 0 0 16px rgba(255,215,0,0.15);
+}
+
+.challenge-input:focus {
+  box-shadow: 0 0 24px rgba(255,215,0,0.3);
+}
+
+/* ================================================
+   SHOP
+   ================================================ */
+.shop-gold-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,215,0,0.08);
+  border: 2px solid rgba(255,215,0,0.3);
+  padding: 8px 20px;
+  border-radius: 2px;
+}
+
+.shop-tabs {
+  display: flex;
+  gap: 0;
+}
+
+.shop-tab {
+  flex: 1;
+  padding: 12px 20px;
+  font-family: 'VT323', monospace;
+  font-size: 24px;
+  background: #2a2a2a;
+  color: #888;
+  border: var(--pixel-border);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.shop-tab:first-child { border-right: none; }
+
+.shop-tab.active {
+  background: #3a3a3a;
+  color: var(--mc-gold);
+  box-shadow: inset 0 -3px 0 var(--mc-gold);
+}
+
+.shop-tab:hover:not(.active) {
+  background: #333;
+  color: #ccc;
+}
+
+.shop-message {
+  padding: 10px 16px;
+  font-size: 20px;
+  text-align: center;
+  border: 2px solid;
+  animation: fadeInUp 0.2s ease-out;
+}
+
+.shop-message.success {
+  background: rgba(80,200,120,0.15);
+  border-color: var(--mc-emerald);
+  color: var(--mc-emerald);
+}
+
+.shop-message.error {
+  background: rgba(255,68,68,0.15);
+  border-color: var(--mc-redstone);
+  color: var(--mc-redstone);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.shop-item-card {
+  background: #1e1e1e;
+  border: 3px solid #444;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.15s;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,0.4), inset 3px 3px 0 rgba(255,255,255,0.05), var(--pixel-shadow);
+}
+
+.shop-item-card:hover:not(.disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+}
+
+.shop-item-card.disabled {
+  opacity: 0.4;
+  filter: grayscale(0.5);
+}
+
+.rarity-border-common { border-color: var(--rarity-common); }
+.rarity-border-rare { border-color: var(--rarity-rare); box-shadow: inset 0 0 12px rgba(85,85,255,0.2); }
+.rarity-border-epic { border-color: var(--rarity-epic); box-shadow: inset 0 0 16px rgba(170,0,255,0.2); }
+.rarity-border-legendary { border-color: var(--rarity-legendary); box-shadow: inset 0 0 20px rgba(255,170,0,0.2); }
+
+.shop-item-icon { font-size: 40px; margin-bottom: 8px; }
+.shop-item-name { font-size: 22px; color: #fff; margin-bottom: 4px; }
+.shop-item-desc { font-size: 16px; color: #888; margin-bottom: 8px; min-height: 36px; }
+.shop-item-rarity { font-size: 16px; margin-bottom: 4px; }
+.shop-item-rarity.common { color: var(--rarity-common); }
+.shop-item-rarity.rare { color: var(--rarity-rare); }
+.shop-item-rarity.epic { color: var(--rarity-epic); }
+.shop-item-rarity.legendary { color: var(--rarity-legendary); }
+.shop-item-owned { font-size: 16px; color: #aaa; margin-bottom: 4px; }
+
+.shop-item-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 24px;
+  color: var(--mc-gold);
+  font-weight: bold;
+}
+
+.shop-item-price.sell { color: var(--mc-emerald); }
+
+/* ================================================
+   INVENTORY ENHANCEMENTS
+   ================================================ */
+.inventory-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background-color: #c6c6c6;
+  border: 6px solid;
+  border-color: #fff #555 #555 #fff;
+  image-rendering: pixelated;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.inventory-top-section {
+  flex: none;
+  display: flex;
+  justify-content: center; /* Center the doll horizontally */
+  align-items: center;
+  padding: 16px 0;
+  box-sizing: border-box;
+}
+
+.inventory-equipment {
+  flex: none;
+  position: relative;
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column; /* Stack doll and selector vertically */
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.inv-slot.selected {
+  border-color: #fff !important;
+  box-shadow: none;
+  z-index: 2;
+  background-color: #a6a6a6;
+}
+
+.item-details-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* ================================================
+   EQUIPMENT VISUALIZER
+   ================================================ */
+.equipment-doll {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 220px;
+  gap: 24px; /* Slightly more gap for breathing room */
+}
+
+.equipment-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 2;
+}
+
+.equipment-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+.equipment-char {
+  width: 120px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.3));
+}
+
+.equip-slot {
+  width: 56px;
+  height: 56px;
+  background-color: #8b8b8b;
+  border: 4px solid;
+  border-color: #373737 #fff #fff #373737;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.equip-slot:hover {
+  background-color: #9c9c9c;
+}
+
+.equip-slot.has-item {
+  background-color: #8b8b8b;
+}
+
+.equip-placeholder {
+  opacity: 0.4;
+  font-size: 32px;
+  filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+}
+
+/* Minecraft Durability Bar */
+.mc-durability-bar-bg {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  height: 4px;
+  background-color: #000;
+  padding: 1px;
+}
+.mc-durability-bar-fg {
+  height: 100%;
+}
+
+/* ================================================
+   CHARACTER SELECTOR STYLING
+   ================================================ */
+.character-selector-row {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 3px solid #3c148c; /* Purple enchanted border like the tooltip */
+  border-radius: 2px;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 600px;
+  box-sizing: border-box;
+}
+
+.character-selector-title {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  color: #ffd700;
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.5px;
+}
+
+.character-selector-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.character-select-btn {
+  background: #5c5c5c;
+  border: 3px solid;
+  border-color: #8b8b8b #2a2a2a #2a2a2a #8b8b8b;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-family: 'VT323', monospace;
+  font-size: 19px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.15);
+  transition: all 0.1s ease;
+  user-select: none;
+}
+
+.character-select-btn:hover {
+  background: #7a7a7a;
+  border-color: #a0a0a0 #3a3a3a #3a3a3a #a0a0a0;
+  color: #ffffff;
+}
+
+.character-select-btn:active {
+  border-color: #2a2a2a #8b8b8b #8b8b8b #2a2a2a;
+}
+
+.character-select-btn.active {
+  background: #5B8731; /* Minecraft green button active state */
+  border-color: #8be03a #2c4217 #2c4217 #8be03a;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), 0 0 8px rgba(91, 135, 49, 0.7);
+}
+
+.character-select-icon {
+  font-size: 22px;
+  filter: drop-shadow(1px 1px 0 #000);
+}
+
+.character-select-name {
+  line-height: 1;
+}
+
+.character-select-btn.locked {
+  background: #3e3e3e;
+  border-color: #555 #1a1a1a #1a1a1a #555;
+  color: #777;
+  opacity: 0.75;
+  box-shadow: none;
+}
+
+.character-select-btn.locked:hover {
+  background: #4a4a4a;
+  border-color: #666 #222 #222 #666;
+  color: #999;
+}
+
+

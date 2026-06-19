@@ -1,0 +1,121 @@
+# ============================================================
+#  TypeCraft – .gitignore
+#  Stack: React/Vite/TypeScript | ASP.NET Core (C#) | Python
+# ============================================================
+
+
+# ─────────────────────────────────────────
+#  OS / Editor
+# ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ─────────────────────────────────────────
+#  Logs (root-level dev logs)
+# ─────────────────────────────────────────
+*.log
+*.err.log
+
+# ─────────────────────────────────────────
+#  Frontend – React / Vite / Node
+# ─────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+frontend/.vite/
+
+admin-frontend/node_modules/
+admin-frontend/dist/
+admin-frontend/.env
+admin-frontend/.env.*
+!admin-frontend/.env.example
+admin-frontend/.vite/
+
+# ─────────────────────────────────────────
+#  Backend – ASP.NET Core / C# / .NET
+# ─────────────────────────────────────────
+# Build outputs
+backend/**/bin/
+backend/**/obj/
+
+# Publish output
+backend/**/publish/
+
+# NuGet packages
+backend/**/*.nupkg
+backend/**/packages/
+backend/**/.nuget/
+
+# Entity Framework migrations (keep if you version them)
+# backend/**/Migrations/
+
+# Secrets & local config
+backend/**/appsettings.Development.json
+backend/**/appsettings.Local.json
+backend/**/*.pfx
+backend/**/*.p12
+backend/**/*.key
+
+# Test results
+backend/**/TestResults/
+backend/**/*.trx
+backend/**/*.coveragexml
+backend/**/coverage/
+
+# Rider / ReSharper
+backend/**/_ReSharper*/
+backend/**/*.DotSettings.user
+
+# ─────────────────────────────────────────
+#  AI Service – Python
+# ─────────────────────────────────────────
+ai-service/venv/
+ai-service/.venv/
+ai-service/__pycache__/
+ai-service/**/__pycache__/
+ai-service/**/*.py[cod]
+ai-service/**/*.pyo
+
+# Trained model artefacts (large binary files)
+ai-service/**/*.pkl
+ai-service/**/*.h5
+ai-service/**/*.pt
+ai-service/**/*.pth
+ai-service/**/*.onnx
+ai-service/**/models/
+
+# Jupyter notebooks checkpoints
+ai-service/**/.ipynb_checkpoints/
+
+# Environment variables
+ai-service/.env
+ai-service/.env.*
+!ai-service/.env.example
+
+# ─────────────────────────────────────────
+#  Demo / Distribution Archives
+# ─────────────────────────────────────────
+DEMO/
+*.rar
+*.zip
+*.7z
+
+# ─────────────────────────────────────────
+#  Secrets & environment files (root level)
+# ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.secret
+secrets/

@@ -1,0 +1,469 @@
+/* ==========================================================================
+   MINECRAFT 3D CHARACTER SYSTEM
+   ========================================================================== */
+
+/* 3D Scene Viewport */
+.mc-scene {
+  width: 160px;
+  height: 220px;
+  perspective: 700px;
+  perspective-origin: 50% 25%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  image-rendering: pixelated;
+  user-select: none;
+  background: rgba(0, 0, 0, 0.15);
+  border: 4px solid #373737;
+  border-color: #373737 #fff #fff #373737;
+  box-shadow: inset 4px 4px 0 rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+/* Base Character Container (controls size and auto-rotation) */
+.mc-character {
+  width: 40px; /* Torso width */
+  height: 120px; /* Total height: head(40) + torso(60) + legs(60) = 160px (scaled) */
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(-12deg) rotateY(20deg);
+  animation: mc-auto-spin 20s linear infinite;
+  transition: transform 0.3s ease;
+}
+
+/* Pause auto-rotation on hover and face slightly more forward-right */
+.mc-scene:hover .mc-character {
+  animation-play-state: paused;
+  transform: rotateX(-10deg) rotateY(35deg);
+}
+
+@keyframes mc-auto-spin {
+  0% { transform: rotateX(-12deg) rotateY(0deg); }
+  100% { transform: rotateX(-12deg) rotateY(360deg); }
+}
+
+/* ==========================================================================
+   CUBOID GENERATOR (Pure CSS 3D Boxes)
+   ========================================================================== */
+.mc-cuboid {
+  position: absolute;
+  transform-style: preserve-3d;
+  width: var(--w);
+  height: var(--h);
+}
+
+.mc-face {
+  position: absolute;
+  box-sizing: border-box;
+  background-size: cover;
+  image-rendering: pixelated;
+  /* Crisp grid borders for a blocky/voxel feel */
+  outline: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 4px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+/* Face Sizing based on Cuboid custom properties */
+.mc-face-front, .mc-face-back {
+  width: var(--w);
+  height: var(--h);
+}
+.mc-face-left, .mc-face-right {
+  width: var(--d);
+  height: var(--h);
+}
+.mc-face-top, .mc-face-bottom {
+  width: var(--w);
+  height: var(--d);
+}
+
+/* 3D Translation of Faces to form a closed box */
+.mc-face-front  { transform: rotateY(0deg) translateZ(calc(var(--d) / 2)); }
+.mc-face-back   { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+.mc-face-left   { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); left: calc(50% - var(--d)/2); }
+.mc-face-right  { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); left: calc(50% - var(--d)/2); }
+.mc-face-top    { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); top: calc(50% - var(--d)/2); }
+.mc-face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) - var(--d)/2)); top: calc(50% - var(--d)/2); }
+
+/* ==========================================================================
+   BODY PARTS POSITIONING & HIERARCHY
+   ========================================================================== */
+
+/* Torso (Anchor of the body) */
+.mc-torso {
+  --w: 40px;
+  --h: 60px;
+  --d: 20px;
+  left: 0px;
+  top: 40px;
+  z-index: 10;
+  animation: mc-torso-bob 4s ease-in-out infinite;
+}
+
+/* Head (Resting on Torso) */
+.mc-head {
+  --w: 40px;
+  --h: 40px;
+  --d: 40px;
+  left: 0px;
+  top: -40px; /* Placed exactly on top of torso */
+  transform-origin: bottom center;
+  animation: mc-head-bob 4s ease-in-out infinite;
+}
+
+/* Arms (Hinged at top-center of Torso shoulders) */
+.mc-arm-left {
+  --w: 20px;
+  --h: 60px;
+  --d: 20px;
+  left: -20px;
+  top: 0px;
+  transform-origin: 50% 10px 10px;
+  animation: mc-arm-swing-left 4s ease-in-out infinite;
+}
+
+.mc-arm-right {
+  --w: 20px;
+  --h: 60px;
+  --d: 20px;
+  left: 40px;
+  top: 0px;
+  transform-origin: 50% 10px 10px;
+  animation: mc-arm-swing-right 4s ease-in-out infinite;
+}
+
+/* Legs (Hinged at bottom of Torso) */
+.mc-leg-left {
+  --w: 20px;
+  --h: 60px;
+  --d: 20px;
+  left: 0px;
+  top: 60px;
+  transform-origin: 50% 10px 10px;
+  animation: mc-leg-swing-left 4s ease-in-out infinite;
+}
+
+.mc-leg-right {
+  --w: 20px;
+  --h: 60px;
+  --d: 20px;
+  left: 20px;
+  top: 60px;
+  transform-origin: 50% 10px 10px;
+  animation: mc-leg-swing-right 4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   SKIN STYLE SYSTEM (Skins mapped to Faces)
+   ========================================================================== */
+
+/* --- 1. STEVE & DEFAULT SKIN --- */
+.skin-steve .mc-face,
+.skin-default .mc-face {
+  background-color: #e2b48a; /* Skin base */
+}
+.skin-steve .mc-face-front,
+.skin-default .mc-face-front {
+  background-color: transparent !important; /* Managed by SVG */
+}
+.skin-steve .mc-head .mc-face-top,
+.skin-default .mc-head .mc-face-top { background-color: #4a3319; } /* Hair */
+.skin-steve .mc-head .mc-face-back,
+.skin-steve .mc-head .mc-face-left,
+.skin-steve .mc-head .mc-face-right,
+.skin-default .mc-head .mc-face-back,
+.skin-default .mc-head .mc-face-left,
+.skin-default .mc-head .mc-face-right {
+  background: linear-gradient(to bottom, #4a3319 40%, #e2b48a 40%);
+}
+.skin-steve .mc-torso .mc-face,
+.skin-default .mc-torso .mc-face { background: #00b8a9; } /* Cyan shirt */
+.skin-steve .mc-arm-left .mc-face,
+.skin-steve .mc-arm-right .mc-face,
+.skin-default .mc-arm-left .mc-face,
+.skin-default .mc-arm-right .mc-face {
+  background: linear-gradient(to bottom, #00b8a9 30%, #e2b48a 30%);
+}
+.skin-steve .mc-leg-left .mc-face,
+.skin-steve .mc-leg-right .mc-face,
+.skin-default .mc-leg-left .mc-face,
+.skin-default .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #303f9f 80%, #5c5c5c 80%);
+}
+
+/* --- 1B. ALEX SKIN --- */
+.skin-alex .mc-face {
+  background-color: #ebd3bc; /* Pale skin base */
+}
+.skin-alex .mc-face-front {
+  background-color: transparent !important;
+}
+.skin-alex .mc-head .mc-face-top { background-color: #d85e27; } /* Orange Hair */
+.skin-alex .mc-head .mc-face-back,
+.skin-alex .mc-head .mc-face-left,
+.skin-alex .mc-head .mc-face-right {
+  background: linear-gradient(to bottom, #d85e27 45%, #ebd3bc 45%);
+}
+.skin-alex .mc-torso .mc-face { background: #5c8e32; } /* Green Shirt */
+.skin-alex .mc-arm-left .mc-face,
+.skin-alex .mc-arm-right .mc-face {
+  background: linear-gradient(to bottom, #5c8e32 30%, #ebd3bc 30%);
+}
+.skin-alex .mc-leg-left .mc-face,
+.skin-alex .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #5c4033 80%, #4d3d30 80%);
+}
+
+/* --- 1C. IRON MAN (HERO) SKIN --- */
+.skin-ironman .mc-face {
+  background-color: #a81818; /* Red armor base */
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+}
+.skin-ironman .mc-face-front {
+  background-color: transparent !important;
+}
+.skin-ironman .mc-head .mc-face-top { background-color: #a81818; }
+.skin-ironman .mc-head .mc-face-back,
+.skin-ironman .mc-head .mc-face-left,
+.skin-ironman .mc-head .mc-face-right {
+  background: #a81818;
+  border-top: 3px solid #e5c120; /* Golden plate accent */
+}
+.skin-ironman .mc-torso .mc-face { background: #a81818; }
+.skin-ironman .mc-arm-left .mc-face,
+.skin-ironman .mc-arm-right .mc-face {
+  background: linear-gradient(to bottom, #e5c120 20%, #a81818 20%);
+}
+.skin-ironman .mc-leg-left .mc-face,
+.skin-ironman .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #a81818 80%, #e5c120 80%);
+}
+
+/* --- 1D. CREEPER HOODIE SKIN --- */
+.skin-creeper .mc-face {
+  background-color: #2d802d; /* Creeper green base */
+}
+.skin-creeper .mc-face-front {
+  background-color: transparent !important;
+}
+.skin-creeper .mc-head .mc-face-top { background-color: #1d591d; }
+.skin-creeper .mc-head .mc-face-back,
+.skin-creeper .mc-head .mc-face-left,
+.skin-creeper .mc-head .mc-face-right {
+  background: #2d802d;
+}
+.skin-creeper .mc-torso .mc-face { background: #2d802d; }
+.skin-creeper .mc-arm-left .mc-face,
+.skin-creeper .mc-arm-right .mc-face {
+  background: #2d802d;
+}
+.skin-creeper .mc-leg-left .mc-face,
+.skin-creeper .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #151515 15%, #2d802d 15%, #2d802d 85%, #151515 85%);
+}
+
+/* --- 1E. BUILDER SKIN --- */
+.skin-builder .mc-face {
+  background-color: #e2b48a; /* Skin base */
+}
+.skin-builder .mc-face-front {
+  background-color: transparent !important;
+}
+.skin-builder .mc-head .mc-face-top { background-color: #ffd700; } /* Yellow helmet */
+.skin-builder .mc-head .mc-face-back,
+.skin-builder .mc-head .mc-face-left,
+.skin-builder .mc-head .mc-face-right {
+  background: linear-gradient(to bottom, #ffd700 45%, #e2b48a 45%);
+}
+.skin-builder .mc-torso .mc-face { background: #d32f2f; } /* Flannel red shirt */
+.skin-builder .mc-arm-left .mc-face,
+.skin-builder .mc-arm-right .mc-face {
+  background: linear-gradient(to bottom, #d32f2f 30%, #e2b48a 30%);
+}
+.skin-builder .mc-leg-left .mc-face,
+.skin-builder .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #1976d2 85%, #5c5c5c 85%); /* Overalls */
+}
+
+/* --- 1F. CHICKEN SUIT SKIN --- */
+.skin-chicken .mc-face {
+  background-color: #eeeeee; /* White feathers base */
+}
+.skin-chicken .mc-face-front {
+  background-color: transparent !important;
+}
+.skin-chicken .mc-head .mc-face-top { background-color: #eeeeee; }
+.skin-chicken .mc-head .mc-face-back,
+.skin-chicken .mc-head .mc-face-left,
+.skin-chicken .mc-head .mc-face-right {
+  background: #eeeeee;
+}
+.skin-chicken .mc-torso .mc-face { background: #eeeeee; }
+.skin-chicken .mc-arm-left .mc-face,
+.skin-chicken .mc-arm-right .mc-face {
+  background: #eeeeee;
+}
+.skin-chicken .mc-leg-left .mc-face,
+.skin-chicken .mc-leg-right .mc-face {
+  background: linear-gradient(to bottom, #ffaa00 85%, #d50000 85%); /* Yellow feet */
+}
+
+
+/* --- 2. LAVA SKIN (Obsidian and Glowing Magma) --- */
+.skin-lava .mc-face {
+  background: #151518;
+  border: 1px solid rgba(255, 60, 0, 0.3);
+  box-shadow: inset 0 0 10px rgba(255, 60, 0, 0.4);
+}
+
+.skin-lava .mc-head .mc-face-front {
+  background: 
+    /* Glowing Lava Eyes */
+    radial-gradient(circle at 30% 60%, #ffc400 12%, transparent 12%),
+    radial-gradient(circle at 70% 60%, #ffc400 12%, transparent 12%),
+    radial-gradient(circle at 30% 60%, #ff3c00 25%, transparent 25%),
+    radial-gradient(circle at 70% 60%, #ff3c00 25%, transparent 25%),
+    /* Magma Cracks */
+    linear-gradient(45deg, transparent 40%, #ff5500 45%, #ff5500 55%, transparent 60%) 10% 80% / 40% 40% no-repeat,
+    #151518;
+  animation: lava-shimmer 3s ease-in-out infinite;
+}
+
+.skin-lava .mc-face {
+  animation: lava-shimmer 4s ease-in-out infinite alternate;
+}
+
+@keyframes lava-shimmer {
+  0% {
+    box-shadow: inset 0 0 8px rgba(255, 69, 0, 0.5);
+    filter: drop-shadow(0 0 1px rgba(255, 69, 0, 0.2));
+  }
+  50% {
+    box-shadow: inset 0 0 18px rgba(255, 120, 0, 0.9);
+    filter: drop-shadow(0 0 4px rgba(255, 69, 0, 0.5));
+  }
+  100% {
+    box-shadow: inset 0 0 8px rgba(255, 69, 0, 0.5);
+    filter: drop-shadow(0 0 1px rgba(255, 69, 0, 0.2));
+  }
+}
+
+
+/* --- 3. ICE SKIN (Translucent Glacier Blue) --- */
+.skin-ice .mc-face {
+  background: linear-gradient(135deg, rgba(165, 242, 255, 0.65), rgba(74, 185, 235, 0.75));
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.6), 0 0 8px rgba(100, 200, 255, 0.2);
+  backdrop-filter: blur(1px);
+  animation: ice-glow 5s ease-in-out infinite alternate;
+}
+
+.skin-ice .mc-head .mc-face-front {
+  background: 
+    /* Frozen White/Cyan Eyes */
+    radial-gradient(circle at 30% 60%, #ffffff 15%, transparent 15%),
+    radial-gradient(circle at 70% 60%, #ffffff 15%, transparent 15%),
+    radial-gradient(circle at 30% 60%, #00e5ff 25%, transparent 25%),
+    radial-gradient(circle at 70% 60%, #00e5ff 25%, transparent 25%),
+    /* Frost patterns */
+    linear-gradient(135deg, rgba(255, 255, 255, 0.3) 25%, transparent 25%) no-repeat,
+    linear-gradient(135deg, rgba(165, 242, 255, 0.65), rgba(74, 185, 235, 0.75));
+}
+
+@keyframes ice-glow {
+  0% {
+    box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.5), 0 0 4px rgba(100, 220, 255, 0.3);
+    filter: brightness(0.95);
+  }
+  100% {
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.8), 0 0 12px rgba(100, 220, 255, 0.6);
+    filter: brightness(1.15);
+  }
+}
+
+
+/* --- 4. GOLD SKIN (Shiny Metallic Royal Gold) --- */
+.skin-gold .mc-face {
+  background: linear-gradient(135deg, #ffd700 0%, #daa520 40%, #ffe875 50%, #daa520 60%, #b8860b 100%);
+  background-size: 240% 240%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.4), 0 0 4px rgba(255, 215, 0, 0.3);
+  animation: gold-shimmer-anim 6s ease-in-out infinite;
+}
+
+.skin-gold .mc-head .mc-face-front {
+  background: 
+    /* Royal Purple Eyes */
+    radial-gradient(circle at 30% 60%, #e040fb 15%, transparent 15%),
+    radial-gradient(circle at 70% 60%, #e040fb 15%, transparent 15%),
+    radial-gradient(circle at 30% 60%, #3f51b5 25%, transparent 25%),
+    radial-gradient(circle at 70% 60%, #3f51b5 25%, transparent 25%),
+    /* Crown styling on forehead */
+    linear-gradient(to right, #ff3d00 10%, #ffea00 10%, #ffea00 90%, #ff3d00 90%) 0 0 / 100% 20% no-repeat,
+    linear-gradient(135deg, #ffd700 0%, #daa520 40%, #ffe875 50%, #daa520 60%, #b8860b 100%);
+  background-size: 240% 240%;
+}
+
+@keyframes gold-shimmer-anim {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+/* ==========================================================================
+   HELD WEAPON / TOOL POSITIONING
+   ========================================================================== */
+.mc-held-item {
+  position: absolute;
+  bottom: 0px;
+  right: -12px; /* Position next to hand */
+  width: 32px;
+  height: 32px;
+  transform: rotateX(85deg) rotateY(0deg) rotateZ(35deg) translate3d(2px, 8px, -18px);
+  transform-origin: bottom center;
+  z-index: 100;
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.3));
+}
+
+
+/* ==========================================================================
+   IDLE SWINGING & BOBBING ANIMATIONS
+   ========================================================================== */
+
+/* Slight vertical bob of entire torso */
+@keyframes mc-torso-bob {
+  0%, 100% { transform: translateY(0) rotateX(0); }
+  50% { transform: translateY(2px) rotateX(1deg); }
+}
+
+/* Head bobs slightly in opposite direction of torso */
+@keyframes mc-head-bob {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+  50% { transform: rotateX(3deg) rotateY(1deg); }
+}
+
+/* Left arm swings opposite of right arm */
+@keyframes mc-arm-swing-left {
+  0%, 100% { transform: rotateX(12deg) rotateY(-2deg); }
+  50% { transform: rotateX(-12deg) rotateY(2deg); }
+}
+
+/* Right arm swings, keeping weapon oriented */
+@keyframes mc-arm-swing-right {
+  0%, 100% { transform: rotateX(-12deg) rotateY(2deg); }
+  50% { transform: rotateX(12deg) rotateY(-2deg); }
+}
+
+/* Legs swing back and forth to simulate standard idle stance sway */
+@keyframes mc-leg-swing-left {
+  0%, 100% { transform: rotateX(-8deg); }
+  50% { transform: rotateX(8deg); }
+}
+
+@keyframes mc-leg-swing-right {
+  0%, 100% { transform: rotateX(8deg); }
+  50% { transform: rotateX(-8deg); }
+}

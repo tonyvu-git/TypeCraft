@@ -1,0 +1,400 @@
+/* ================================================
+   GAME LAYOUT (fit everything in 1 viewport)
+   ================================================ */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1080px; /* Wider to fit Keyboard + Hands side-by-side */
+  margin: 0 auto;
+  position: relative; /* Required for loot overlay absolute positioning */
+}
+
+.game-main-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Vertical HUD column */
+.game-hud-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px; /* reduced from 20px */
+  padding: 12px 16px; /* reduced from 24px */
+  background: transparent;
+  width: 150px;
+  height: 240px; /* fixed to match canvas height */
+  box-sizing: border-box;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px; /* reduced from 6px */
+  width: 100%;
+  padding-bottom: 6px; /* reduced from 12px */
+}
+
+.hud-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.hud-lbl {
+  color: #aaa;
+  font-size: 14px; /* reduced from 16px */
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hud-val {
+  color: var(--mc-gold);
+  font-size: 28px; /* reduced from 32px */
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Canvas wrapper */
+.game-canvas-wrap {
+  border: 3px solid #444;
+  box-shadow: 0 0 20px rgba(255,165,0,0.08);
+  line-height: 0;
+}
+
+/* ================================================
+   ANIMATIONS
+   ================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-in {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ================================================
+   TOOLTIP
+   ================================================ */
+.tooltip-wrapper {
+  position: relative;
+}
+
+.tooltip-wrapper:hover .tooltip-content {
+  display: block;
+}
+
+.tooltip-content {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a0a2e;
+  border: 2px solid #6633cc;
+  padding: 8px 12px;
+  min-width: 140px;
+  z-index: 100;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+.tooltip-content .tooltip-name { color: white; font-size: 20px; }
+.tooltip-content .tooltip-rarity { font-size: 16px; }
+.tooltip-content .tooltip-rarity.common { color: var(--rarity-common); }
+.tooltip-content .tooltip-rarity.rare { color: var(--rarity-rare); }
+.tooltip-content .tooltip-rarity.epic { color: var(--rarity-epic); }
+.tooltip-content .tooltip-rarity.legendary { color: var(--rarity-legendary); }
+
+/* ================================================
+   VIRTUAL KEYBOARD
+   ================================================ */
+.vk-container {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.vk-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: #2a2a2a;
+  border: 3px solid #444;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.vk-row {
+  display: flex;
+  gap: 4px;
+}
+
+.vk-key {
+  width: 48px;
+  height: 44px;
+  background: linear-gradient(180deg, #444 0%, #333 100%);
+  border: 2px solid #555;
+  border-bottom: 4px solid #888;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  transition: all 0.1s;
+  cursor: default;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.vk-key-label {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: #ccc;
+  line-height: 1;
+}
+
+.vk-key-dot {
+  font-size: 6px;
+  color: #888;
+  position: absolute;
+  bottom: 3px;
+}
+
+/* Home row keys have a bump */
+.vk-key-home {
+  background: linear-gradient(180deg, #555 0%, #444 100%);
+}
+
+/* Highlighted key (same finger as target) */
+.vk-key-highlight {
+  background: color-mix(in srgb, var(--finger-color) 40%, #3a3a3a);
+  border-color: var(--finger-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--finger-color) 50%, transparent);
+}
+
+.vk-key-highlight .vk-key-label {
+  color: white;
+}
+
+/* Active key (the one to press) */
+.vk-key-active {
+  background: var(--finger-color) !important;
+  border-color: white !important;
+  transform: scale(1.15);
+  z-index: 2;
+  box-shadow: 0 0 16px var(--finger-color), 0 0 4px rgba(255,255,255,0.3);
+  animation: keyPulse 1s ease-in-out infinite;
+}
+
+.vk-key-active .vk-key-label {
+  color: white !important;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+@keyframes keyPulse {
+  0%, 100% { box-shadow: 0 0 12px var(--finger-color), 0 0 4px rgba(255,255,255,0.3); }
+  50% { box-shadow: 0 0 24px var(--finger-color), 0 0 8px rgba(255,255,255,0.5); }
+}
+
+/* Spacebar */
+.vk-spacebar {
+  width: 340px;
+  height: 40px;
+  border-bottom-color: #888;
+}
+
+/* Legend */
+.vk-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.vk-hand {
+  flex: 1;
+  background: #2a2a2a;
+  border: 2px solid #444;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.vk-hand-title {
+  text-align: center;
+  font-size: 20px;
+  color: #aaa;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #444;
+}
+
+.vk-fingers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vk-finger-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 18px;
+  color: #999;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.vk-finger-active {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+  color: white;
+  transform: scale(1.05);
+}
+
+.vk-finger-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 4px rgba(0,0,0,0.3);
+}
+
+.vk-finger-active .vk-finger-dot {
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Instruction bar */
+.vk-instruction {
+  margin-top: 12px;
+  text-align: center;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(26,26,26,0) 0%, rgba(42,42,42,1) 50%, rgba(26,26,26,0) 100%);
+  border-top: 1px solid #444;
+  border-bottom: 1px solid #444;
+  border-radius: 0;
+  font-size: 20px;
+  color: #eee;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+}
+
+.vk-instruction-key {
+  font-size: 26px;
+  font-weight: bold;
+  text-shadow: 0 0 8px currentColor;
+}
+
+/* ================================================
+   KEYBOARD SKINS
+   ================================================ */
+
+/* Lava Skin — Red/Orange with ember glow */
+.vk-skin-lava .vk-keyboard {
+  background: linear-gradient(180deg, #3a1a0a 0%, #2a0a00 100%);
+  border-color: #8b3a00;
+  box-shadow: 0 4px 20px rgba(255,80,0,0.3), inset 0 0 30px rgba(255,60,0,0.1);
+}
+
+.vk-skin-lava .vk-key {
+  background: linear-gradient(180deg, #5a2a10 0%, #3a1a08 100%);
+  border-color: #8b4500;
+  border-bottom-color: #ff6600 !important;
+}
+
+.vk-skin-lava .vk-key-label { color: #ffcc88; }
+
+.vk-skin-lava .vk-key-home {
+  background: linear-gradient(180deg, #6a3520 0%, #4a2510 100%);
+  box-shadow: inset 0 0 8px rgba(255,100,0,0.2);
+}
+
+.vk-skin-lava .vk-key-active {
+  background: linear-gradient(180deg, #ff4400 0%, #cc3300 100%) !important;
+  border-color: #ffaa00 !important;
+  box-shadow: 0 0 24px rgba(255,68,0,0.6), 0 0 8px rgba(255,170,0,0.4) !important;
+}
+
+/* Ice Skin — Blue/Cyan with frost effect */
+.vk-skin-ice .vk-keyboard {
+  background: linear-gradient(180deg, #0a1a2a 0%, #051525 100%);
+  border-color: #2255aa;
+  box-shadow: 0 4px 20px rgba(80,180,255,0.2), inset 0 0 30px rgba(50,150,255,0.08);
+}
+
+.vk-skin-ice .vk-key {
+  background: linear-gradient(180deg, #1a3050 0%, #0a2040 100%);
+  border-color: #3366aa;
+  border-bottom-color: #44bbff !important;
+}
+
+.vk-skin-ice .vk-key-label { color: #aaddff; }
+
+.vk-skin-ice .vk-key-home {
+  background: linear-gradient(180deg, #1a3560 0%, #0a2548 100%);
+  box-shadow: inset 0 0 8px rgba(68,187,255,0.2);
+}
+
+.vk-skin-ice .vk-key-active {
+  background: linear-gradient(180deg, #00aaff 0%, #0088cc 100%) !important;
+  border-color: #88ddff !important;
+  box-shadow: 0 0 24px rgba(0,170,255,0.6), 0 0 8px rgba(136,221,255,0.4) !important;
+}
+
+/* Golden Skin — Gold/Amber with shimmer */
+.vk-skin-gold .vk-keyboard {
+  background: linear-gradient(180deg, #2a2200 0%, #1a1500 100%);
+  border-color: #aa8800;
+  box-shadow: 0 4px 20px rgba(255,215,0,0.2), inset 0 0 30px rgba(255,200,0,0.08);
+}
+
+.vk-skin-gold .vk-key {
+  background: linear-gradient(180deg, #4a3a10 0%, #3a2a08 100%);
+  border-color: #887700;
+  border-bottom-color: #ffd700 !important;
+}
+
+.vk-skin-gold .vk-key-label { color: #ffeebb; }
+
+.vk-skin-gold .vk-key-home {
+  background: linear-gradient(180deg, #5a4820 0%, #4a3818 100%);
+  box-shadow: inset 0 0 8px rgba(255,215,0,0.2);
+}
+
+.vk-skin-gold .vk-key-active {
+  background: linear-gradient(180deg, #ffcc00 0%, #ddaa00 100%) !important;
+  border-color: #fff !important;
+  box-shadow: 0 0 24px rgba(255,204,0,0.6), 0 0 8px rgba(255,255,255,0.3) !important;
+}
+
+.vk-skin-gold .vk-key-active .vk-key-label {
+  color: #1a1500 !important;
+}
+

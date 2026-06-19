@@ -1,0 +1,48 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F918E880-333B-4473-BA47-726FC4A77321}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TypeCraft.Domain", "src\TypeCraft.Domain\TypeCraft.Domain.csproj", "{F9487A34-52E7-4F68-95A6-FBE939CEC007}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TypeCraft.Application", "src\TypeCraft.Application\TypeCraft.Application.csproj", "{7AC1743F-E601-4291-BD67-8398FE83E589}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TypeCraft.Infrastructure", "src\TypeCraft.Infrastructure\TypeCraft.Infrastructure.csproj", "{276D1448-57A3-4EFA-A730-DF0C738BD451}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TypeCraft.API", "src\TypeCraft.API\TypeCraft.API.csproj", "{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F9487A34-52E7-4F68-95A6-FBE939CEC007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9487A34-52E7-4F68-95A6-FBE939CEC007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9487A34-52E7-4F68-95A6-FBE939CEC007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9487A34-52E7-4F68-95A6-FBE939CEC007}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7AC1743F-E601-4291-BD67-8398FE83E589}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7AC1743F-E601-4291-BD67-8398FE83E589}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7AC1743F-E601-4291-BD67-8398FE83E589}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7AC1743F-E601-4291-BD67-8398FE83E589}.Release|Any CPU.Build.0 = Release|Any CPU
+		{276D1448-57A3-4EFA-A730-DF0C738BD451}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{276D1448-57A3-4EFA-A730-DF0C738BD451}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{276D1448-57A3-4EFA-A730-DF0C738BD451}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{276D1448-57A3-4EFA-A730-DF0C738BD451}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F9487A34-52E7-4F68-95A6-FBE939CEC007} = {F918E880-333B-4473-BA47-726FC4A77321}
+		{7AC1743F-E601-4291-BD67-8398FE83E589} = {F918E880-333B-4473-BA47-726FC4A77321}
+		{276D1448-57A3-4EFA-A730-DF0C738BD451} = {F918E880-333B-4473-BA47-726FC4A77321}
+		{5A2AF0F7-9A2B-436C-8AE5-1C290CDC9FFC} = {F918E880-333B-4473-BA47-726FC4A77321}
+	EndGlobalSection
+EndGlobal
