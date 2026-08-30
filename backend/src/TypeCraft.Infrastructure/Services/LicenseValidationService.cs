@@ -42,8 +42,8 @@ public class LicenseValidationService : ILicenseValidationService
                 return _isLicenseValid;
             }
 
-            var apiKey = ApiKeyProtector.ResolveApiKey(_config["OpenAI:ApiKey"]);
-            if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR_API_KEY")
+            var apiKey = OpenAiConfiguration.ResolveApiKey(_config);
+            if (string.IsNullOrEmpty(apiKey))
             {
                 _logger.LogWarning("OpenAI API Key is missing or invalid. Application is locked.");
                 _isLicenseValid = false;

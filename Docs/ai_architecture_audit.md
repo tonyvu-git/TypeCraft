@@ -2,7 +2,7 @@
 
 So sánh chi tiết giữa bản PRD (Section 2.1.1 — Kiến trúc AI 3 Tầng) với hiện trạng codebase.
 
-**Cập nhật:** 2026-05-08 — Tầng Edge đã triển khai, Tầng Cloud đã tích hợp OpenAI API thật
+**Cập nhật:** 2026-07-22 — Tầng Cloud dùng server-side secret management cho OpenAI API key
 
 ---
 
@@ -98,11 +98,17 @@ So sánh chi tiết giữa bản PRD (Section 2.1.1 — Kiến trúc AI 3 Tầng
 - ✅ Tin nhắn lưu trong `TypingSessions.AiCoachMessage` — Đúng schema
 - ✅ UI Steve hiển thị đẹp — Pixel art avatar, speech bubble, typewriter animation
 - ✅ **Fallback messages** (tiếng Việt, Minecraft theme) khi API không khả dụng
+- ✅ **Key chỉ ở backend** — frontend và AI Edge service không nhận OpenAI API key
+- ✅ **Development secret** — .NET User Secrets, cấu hình bằng `set_openai_key.ps1`
+- ✅ **Production secret** — inject từ secret manager qua `OpenAI__ApiKey` hoặc `OPENAI_API_KEY`
+- ✅ **Không đóng gói key** — `appsettings*.json`, frontend bundle và Portable DEMO không chứa key
 - ✅ Chi phí: ~$0.000075/session (rất thấp nhờ GPT-4o-mini)
 
 **Files:**
 - `backend/src/TypeCraft.Infrastructure/Services/OpenAiService.cs`
+- `backend/src/TypeCraft.Infrastructure/Services/OpenAiConfiguration.cs`
 - `backend/src/TypeCraft.Infrastructure/Services/GameService.cs` (lines 82-101)
+- `Docs/OPENAI_KEY_SETUP.md`
 
 ---
 

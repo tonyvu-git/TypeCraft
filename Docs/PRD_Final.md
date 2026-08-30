@@ -1,7 +1,7 @@
 # TypeCraft — Product Requirement Document (PRD)
 
-**Version:** 2.1 (Final Consolidated)
-**Ngày cập nhật:** 2026-05-10
+**Version:** 2.2 (Final Consolidated)
+**Ngày cập nhật:** 2026-07-22
 **Trạng thái:** Approved
 
 ---
@@ -173,20 +173,24 @@ Hệ thống tích hợp cơ chế **Kill-Switch** gắn liền với API Key c�
 | **Frontend Lock** | `apiService.ts` phát event `api_expired` khi nhận 402. `App.tsx` lắng nghe và khóa toàn bộ giao diện với thông báo liên hệ quản trị viên. |
 
 **Kịch bản hoạt động:**
-1. Giáo viên/trường cấp key OpenAI cho app → Game hoạt động bình thường.
-2. Khi muốn thu hồi quyền sử dụng → Xóa key trên dashboard OpenAI.
-3. Trong vòng 5 phút, app phát hiện key không hợp lệ → Khóa toàn bộ hệ thống.
+1. Quản trị viên hệ thống tạo key riêng cho môi trường TypeCraft và inject key vào backend qua secret manager.
+2. Giáo viên, học sinh, frontend và gói DEMO không nhận hoặc nhìn thấy key.
+3. Khi cần thu hồi quyền sử dụng, quản trị viên revoke key trên OpenAI dashboard và cập nhật secret store.
+4. Trong vòng 5 phút, backend phát hiện key không hợp lệ và trả trạng thái khóa theo cơ chế hiện tại.
 
-### 2.6 Mã hóa API Key (AES-256 Encryption)
+### 2.6 Quản lý OpenAI API Key
 
-Để bảo vệ API Key trong bản DEMO portable, hệ thống sử dụng **`ApiKeyProtector`** — mã hóa AES-256-CBC:
+API key chỉ được đọc ở .NET backend và không được lưu trong source, frontend bundle,
+`appsettings*.json`, log, database hoặc gói DEMO.
 
-| Khía cạnh | Chi tiết |
+| Môi trường | Phương thức |
 |---|---|
-| **Thuật toán** | AES-256-CBC với PBKDF2 key derivation (100.000 iterations, SHA-256) |
-| **Passphrase** | Biên dịch trực tiếp vào binary — không tồn tại trong file cấu hình |
-| **Backward-compatible** | Tự động nhận diện: `sk-*` → plaintext (dev), Base64 → giải mã (production) |
-| **Mức bảo vệ** | Obfuscation-level — đủ ngăn người dùng thường đọc key từ `appsettings.json` |
+| **Development** | .NET User Secrets, cấu hình bằng `set_openai_key.ps1`. Secret nằm ngoài repo và chỉ dành cho máy phát triển. |
+| **Production** | Secret manager của nền tảng triển khai; inject qua `OpenAI__ApiKey` hoặc `OPENAI_API_KEY`. |
+| **Portable DEMO trên máy tin cậy** | Người vận hành inject biến môi trường vào backend process; không ghi key vào thư mục DEMO. |
+| **Bản phân phối cho học sinh/người dùng cuối** | Không kèm provider key. Dùng fallback không Cloud AI hoặc gọi backend TypeCraft được quản trị tập trung. |
+
+Key từng được commit, đóng gói hoặc chia sẻ phải được xem là đã lộ, revoke ngay và thay mới.
 
 ---
 
@@ -196,11 +200,11 @@ Hệ thống tích hợp cơ chế **Kill-Switch** gắn liền với API Key c�
 |---|---|
 | **Hiệu năng** | Input latency < 16ms (60fps), AI Edge < 20ms |
 | **Khả dụng** | 99.5% uptime |
-| **Bảo mật** | HTTPS, JWT auth, COPPA compliance, **License Kill-Switch**, **AES-256 API key encryption** |
+| **Bảo mật** | HTTPS, JWT auth, COPPA compliance, **License Kill-Switch**, **server-side secret management** |
 | **Kiến trúc DB** | Tách biệt Tenant data qua `TenantId` + Query Filters |
 | **Giao diện** | 2D Pixel Art cho tất cả các mode, không dùng engine 3D |
 | **Đa ngôn ngữ** | Hỗ trợ tiếng Việt (có bộ xử lý Telex tự xây dựng) và tiếng Anh |
-| **Triển khai** | Hỗ trợ chế độ **Portable DEMO** (self-contained, 1-click start, không cần cài đặt) |
+| **Triển khai** | Hỗ trợ **Portable DEMO** không chứa secret; Cloud AI chỉ bật khi backend tin cậy được cấu hình secret riêng |
 
 ---
 
@@ -218,9 +222,9 @@ Hệ thống tích hợp cơ chế **Kill-Switch** gắn liền với API Key c�
 - Inventory, Shop, Skin systems
 - Tích hợp 3 bài học Phù Phép (Sơ cấp, Trung cấp, Cao cấp) vào `SeedData.cs`.
 - AI Coach GPT-4o-mini tích hợp đánh giá Telex.
-- **License Kill-Switch** — cơ chế khóa app từ xa qua OpenAI API Key.
-- **API Key Encryption** — mã hóa AES-256 trong `appsettings.json` cho bản DEMO.
-- **Portable DEMO** — đóng gói self-contained `win-x64`, 1-click start (`run.bat`).
+- **License Kill-Switch** — backend kiểm tra trạng thái key được inject từ secret store.
+- **OpenAI Secret Management** — User Secrets cho development, secret manager/environment cho production.
+- **Portable DEMO** — đóng gói self-contained `win-x64`, không chứa provider key; hỗ trợ fallback khi Cloud AI không được cấu hình.
 
 ### Phase 3 — Multi-tenant & SaaS
 - Tenant management, Subdomain routing, Teacher Dashboard.

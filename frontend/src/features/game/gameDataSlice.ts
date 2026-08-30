@@ -18,7 +18,7 @@ const initialState: GameDataState = {
   error: null,
 };
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = ((import.meta.env.VITE_API_URL as string) || '/api').replace(/\/$/, '');
 
 export const fetchItemManifest = createAsyncThunk('gameData/fetchItemManifest', async () => {
   const token = localStorage.getItem('token');

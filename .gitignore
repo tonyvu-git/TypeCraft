@@ -107,6 +107,7 @@ ai-service/.env.*
 #  Demo / Distribution Archives
 # ─────────────────────────────────────────
 DEMO/
+publish_web/
 *.rar
 *.zip
 *.7z

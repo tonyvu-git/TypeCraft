@@ -16,7 +16,6 @@ echo.
 set "ROOT=%~dp0"
 set "FRONTEND=%ROOT%frontend"
 set "BACKEND_API=%ROOT%backend\src\TypeCraft.API"
-set "ENCRYPT_TOOL=%ROOT%backend\tools\EncryptKey"
 set "DEMO=%ROOT%DEMO"
 set "WWWROOT=%BACKEND_API%\wwwroot"
 
@@ -119,23 +118,18 @@ if exist "%BACKEND_API%\typecraft.db" (
 echo.
 
 :: ==============================================================
-:: BUOC 5: Bao ve API Key (AES-256 Encryption)
+:: BUOC 5: Dam bao API Key khong nam trong goi build
 :: ==============================================================
-echo [5/6] Bao ve API Key...
+echo [5/6] Loai API Key khoi goi build...
 
-:: Thay appsettings.json bang ban Production (key da ma hoa)
+:: File Production chi chua cau hinh khong nhay cam.
+:: API key phai duoc inject qua secret manager/environment.
 if exist "%BACKEND_API%\appsettings.Production.json" (
     copy /Y "%BACKEND_API%\appsettings.Production.json" "%DEMO%\appsettings.json" >nul
-    echo  appsettings.json da duoc thay bang ban ma hoa.
+    echo  appsettings.json khong chua API key.
 ) else (
     echo   Khong tim thay appsettings.Production.json!
-    echo      Ban can tao file nay voi API key da ma hoa.
-    echo.
-    echo      Cach ma hoa API key:
-    echo        cd %ENCRYPT_TOOL%
-    echo        dotnet run -- "sk-proj-YOUR_KEY_HERE"
-    echo      Roi copy gia tri encrypted vao appsettings.Production.json
-    echo.
+    goto :ERROR
 )
 
 :: Xoa file Development (chua key plaintext) khoi DEMO
@@ -193,17 +187,16 @@ echo.
 echo   Cau truc:
 echo     DEMO\
 echo     ├-- TypeCraft.API.exe        (Chay chinh)
-echo     ├-- appsettings.json         (API Key da ma hoa AES-256)
+echo     ├-- appsettings.json         (Khong chua API Key)
 echo     ├-- typecraft.db             (Database)
 echo     ├-- wwwroot\                 (Giao dien game)
 echo     --- run.bat                  (Click dup de choi)
 echo.
 echo    De chay game: Mo DEMO\run.bat
 echo.
-echo    De doi API Key moi:
-echo     1. cd %ENCRYPT_TOOL%
-echo     2. dotnet run -- "sk-proj-YOUR_NEW_KEY"
-echo     3. Copy gia tri encrypted vao DEMO\appsettings.json
+echo    Truoc khi chay, inject API Key vao process bang bien moi truong:
+echo      OpenAI__ApiKey hoac OPENAI_API_KEY
+echo    Khong luu key vao thu muc DEMO.
 echo.
 
 goto :END

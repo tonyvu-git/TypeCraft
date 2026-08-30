@@ -15,6 +15,8 @@ import { apiService } from '../../shared/api/apiService';
 
 import LootOverlay from './components/LootOverlay';
 import AiCoachBubble from './components/AiCoachBubble';
+import InputMethodCheck from './components/InputMethodCheck';
+import { isInputMethodInterference } from './inputMethodGuard';
 
 interface GameStats {
   wpm: number;
@@ -25,13 +27,18 @@ interface GameStats {
 
 const PhaserWrapper: React.FC = () => {
   const location = useLocation();
+  const requestedMode = new URLSearchParams(location.search).get('mode') || '0';
+  const isEnglishLesson = requestedMode !== '4';
   const gameRef = useRef<Phaser.Game | null>(null);
+  const imePausedSceneKeys = useRef<string[]>([]);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const aiCoachMessage = useAppSelector((state) => state.game.aiCoachMessage);
   const isMuted = useAppSelector((state) => state.game.isMuted);
   const [stats, setStats] = useState<GameStats>({ wpm: 0, accuracy: 100, score: 0, combo: 0 });
   const [currentKey, setCurrentKey] = useState<string>('A');
+  const [inputMethodCheckPassed, setInputMethodCheckPassed] = useState(!isEnglishLesson);
+  const [showInputMethodWarning, setShowInputMethodWarning] = useState(false);
   
   // Edge AI: shared KeystrokeDynamics instance
   const keystrokeDynamicsRef = useRef<KeystrokeDynamics>(new KeystrokeDynamics());
@@ -107,6 +114,12 @@ const PhaserWrapper: React.FC = () => {
   }, [showOverlay, animationStarted, animScore, animXp, animLoot, targetLoot, targetXp]);
 
   useEffect(() => {
+    if (!inputMethodCheckPassed) return;
+
+    let handleKeyUp: ((event: KeyboardEvent) => void) | undefined;
+    let handleEnglishInput: ((event: KeyboardEvent) => void) | undefined;
+    let handleCompositionStart: ((event: CompositionEvent) => void) | undefined;
+
     if (!gameRef.current) {
       const searchParams = new URLSearchParams(location.search);
       const mode = searchParams.get('mode') || '0';
@@ -182,12 +195,43 @@ const PhaserWrapper: React.FC = () => {
 
       // --- Edge AI: Window-level keyup listener ---
       // Phaser only captures keydown; we need keyup for hold time calculation
-      const handleKeyUp = (e: KeyboardEvent) => {
+      handleKeyUp = (e: KeyboardEvent) => {
         if (e.key.length === 1 || e.key === ' ') {
           keystrokeDynamicsRef.current.recordKeyUp(e.key);
         }
       };
       window.addEventListener('keyup', handleKeyUp);
+
+      const blockInputForIme = () => {
+        if (!isEnglishLesson || game.registry.get('inputMethodWarningActive')) return;
+
+        game.registry.set('inputMethodWarningActive', true);
+        if (game.input.keyboard) game.input.keyboard.enabled = false;
+
+        imePausedSceneKeys.current = game.scene.getScenes(true)
+          .filter(scene => !scene.scene.isPaused())
+          .map(scene => scene.scene.key);
+        imePausedSceneKeys.current.forEach(key => game.scene.pause(key));
+        setShowInputMethodWarning(true);
+      };
+
+      handleEnglishInput = (event: KeyboardEvent) => {
+        if (!isInputMethodInterference(event)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        blockInputForIme();
+      };
+
+      handleCompositionStart = (event: CompositionEvent) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        blockInputForIme();
+      };
+
+      if (isEnglishLesson) {
+        window.addEventListener('keydown', handleEnglishInput, true);
+        window.addEventListener('compositionstart', handleCompositionStart, true);
+      }
 
       // --- Edge AI: Batch send every 5 seconds ---
       const startBatchInterval = () => {
@@ -321,6 +365,12 @@ const PhaserWrapper: React.FC = () => {
         gameRef.current.destroy(true);
         gameRef.current = null;
       }
+
+      if (handleKeyUp) window.removeEventListener('keyup', handleKeyUp);
+      if (isEnglishLesson && handleEnglishInput && handleCompositionStart) {
+        window.removeEventListener('keydown', handleEnglishInput, true);
+        window.removeEventListener('compositionstart', handleCompositionStart, true);
+      }
       
       // Cancel abandoned session if component unmounts before ending it
       if (currentSessionId.current) {
@@ -328,7 +378,20 @@ const PhaserWrapper: React.FC = () => {
         currentSessionId.current = null;
       }
     };
-  }, [dispatch]);
+  }, [dispatch, inputMethodCheckPassed]);
+
+  const resumeAfterInputMethodCheck = () => {
+    const game = gameRef.current;
+    if (game) {
+      imePausedSceneKeys.current.forEach(key => {
+        if (game.scene.isPaused(key)) game.scene.resume(key);
+      });
+      imePausedSceneKeys.current = [];
+      if (game.input.keyboard) game.input.keyboard.enabled = true;
+      game.registry.set('inputMethodWarningActive', false);
+    }
+    setShowInputMethodWarning(false);
+  };
 
   // Sync mute state
   useEffect(() => {
@@ -336,6 +399,10 @@ const PhaserWrapper: React.FC = () => {
       gameRef.current.sound.mute = isMuted;
     }
   }, [isMuted]);
+
+  if (!inputMethodCheckPassed) {
+    return <InputMethodCheck onPassed={() => setInputMethodCheckPassed(true)} />;
+  }
 
   return (
     <div className="game-layout">
@@ -384,6 +451,10 @@ const PhaserWrapper: React.FC = () => {
       {/* AI Coach (Steve) Speech Bubble */}
       {showOverlay && aiCoachMessage && animationStarted && (
         <AiCoachBubble message={aiCoachMessage} />
+      )}
+
+      {showInputMethodWarning && (
+        <InputMethodCheck runtimeWarning onPassed={resumeAfterInputMethodCheck} />
       )}
     </div>
   );

@@ -1,0 +1,19 @@
+services:
+  typecraft-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: typecraft-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      # (Tuy chon) Inject OpenAI API Key neu muon su dung Steve Coach Cloud AI:
+      # - OPENAI_API_KEY=your-api-key-here
+    volumes:
+      - typecraft-data:/app/data
+
+volumes:
+  typecraft-data:

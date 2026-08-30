@@ -6,28 +6,35 @@ namespace TypeCraft.API.Middlewares;
 public class LicenseMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly IConfiguration _configuration;
 
-    public LicenseMiddleware(RequestDelegate next)
+    public LicenseMiddleware(RequestDelegate next, IConfiguration configuration)
     {
         _next = next;
+        _configuration = configuration;
     }
 
     public async Task InvokeAsync(HttpContext context, ILicenseValidationService licenseService)
     {
-        // Check license state
-        var isLicenseValid = await licenseService.IsLicenseValidAsync();
+        var enforceKillSwitch = _configuration.GetValue<bool>("License:EnforceKillSwitch");
 
-        if (!isLicenseValid)
+        if (enforceKillSwitch)
         {
-            // Block all /api requests
-            if (context.Request.Path.StartsWithSegments("/api"))
+            // Check license state only when kill-switch enforcement is enabled
+            var isLicenseValid = await licenseService.IsLicenseValidAsync();
+
+            if (!isLicenseValid)
             {
-                context.Response.StatusCode = StatusCodes.Status402PaymentRequired;
-                context.Response.ContentType = "application/json";
-                
-                var result = JsonSerializer.Serialize(new { error = "API_EXPIRED" });
-                await context.Response.WriteAsync(result);
-                return;
+                // Block all /api requests
+                if (context.Request.Path.StartsWithSegments("/api"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status402PaymentRequired;
+                    context.Response.ContentType = "application/json";
+                    
+                    var result = JsonSerializer.Serialize(new { error = "API_EXPIRED" });
+                    await context.Response.WriteAsync(result);
+                    return;
+                }
             }
         }
 

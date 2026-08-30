@@ -1,8 +1,8 @@
 # TypeCraft — System Design Document
 
-**Version:** 1.2  
+**Version:** 1.3
 **Ngày tạo:** 2026-05-07  
-**Cập nhật:** 2026-05-10 — Bổ sung License Kill-Switch, API Key Encryption (AES-256), Portable DEMO packaging  
+**Cập nhật:** 2026-07-22 — Chuyển OpenAI API key sang User Secrets/secret manager
 **Trạng thái:** Draft — Chờ phê duyệt
 
 ---
@@ -28,7 +28,7 @@ graph TB
     subgraph Backend[".NET 8 Backend"]
         TenantMW["Tenant Resolution Middleware"]
         LicenseMW["License Kill-Switch Middleware"]
-        ApiKeyEnc["ApiKeyProtector AES-256"]
+        SecretConfig["Server-side Secret Configuration"]
         AuthAPI["Auth Service"]
         GameAPI["Game API"]
         LMSAPI["LMS API"]
@@ -37,7 +37,7 @@ graph TB
         SignalRHub["SignalR Hub"]
         TenantMW --> LicenseMW --> AuthAPI & GameAPI & LMSAPI & AdminAPI
         AuditMW --> AuthAPI & GameAPI & LMSAPI & AdminAPI
-        ApiKeyEnc --> GameAPI
+        SecretConfig --> GameAPI
     end
 
     subgraph AI["🐍 AI Microservice - Tầng 2 Edge"]
@@ -172,8 +172,10 @@ TypeCraft.Backend/
 │   │   │   ├── TenantQueryFilter.cs # NEW
 │   │   │   └── Migrations/
 │   │   ├── Caching/
-│   │   └── ExternalServices/
-│   │       └── GptCoachService.cs   # NEW - GPT-4o-mini integration
+│   │   └── Services/
+│   │       ├── OpenAiService.cs          # GPT-4o-mini integration
+│   │       ├── OpenAiConfiguration.cs    # Resolve key từ server-side config
+│   │       └── LicenseValidationService.cs
 │   │
 │   └── TypeCraft.API/
 │       ├── Controllers/
@@ -191,11 +193,6 @@ TypeCraft.Backend/
 │           ├── LicenseMiddleware.cs           # NEW - Kill-Switch
 │           ├── JwtMiddleware.cs
 │           └── RateLimitMiddleware.cs
-│
-├── tools/
-│   └── EncryptKey/                  # API Key encryption utility
-│       ├── Program.cs
-│       └── EncryptKey.csproj
 │
 └── tests/
 ```
@@ -495,11 +492,30 @@ sequenceDiagram
 | Audit Trail | EF Core SaveChanges interceptor → AuditLogs table |
 | Password | Argon2 / PBKDF2 hashing |
 | **License Kill-Switch** | `LicenseMiddleware` chặn toàn bộ API traffic khi OpenAI key bị xóa/hết hạn → HTTP 402. `LicenseValidationService` kiểm tra định kỳ 5 phút với cache. Frontend lắng nghe `api_expired` event để khóa UI. |
-| **API Key Encryption** | `ApiKeyProtector` mã hóa AES-256-CBC với PBKDF2 key derivation (100K iterations). Passphrase biên dịch vào binary. Tự động phân biệt plaintext (`sk-*`) và encrypted (Base64). |
+| **OpenAI API Key** | Chỉ backend đọc key. Development dùng .NET User Secrets; production dùng secret manager qua `OpenAI__ApiKey` hoặc `OPENAI_API_KEY`. Không lưu key trong source, config, frontend hay artifact build. |
 | COPPA | Parental consent flow for users < 13 |
 | Rate Limiting | Redis sliding window, 100 req/min/user |
 | Input Validation | FluentValidation (.NET), Pydantic (Python) |
 | CORS | Whitelist `*.typecraft.com` |
+
+### 8.1 OpenAI API key lifecycle
+
+**Nguồn cấu hình theo môi trường:**
+
+| Môi trường | Nguồn key | Phạm vi tin cậy |
+|---|---|---|
+| Development | `.NET User Secrets` với key cấu hình `OpenAI:ApiKey` | Tài khoản OS của developer |
+| Production | Secret manager inject `OpenAI__ApiKey` | Backend process/service identity |
+| Tương thích OpenAI | Biến `OPENAI_API_KEY` làm fallback | Backend process/service identity |
+
+`OpenAiConfiguration.ResolveApiKey()` đọc cấu hình theo thứ tự trên và chỉ trả key
+cho `OpenAiService` và `LicenseValidationService`. Không có API endpoint, admin UI
+hoặc response DTO nào được phép đọc/trả key. Header `Authorization` và giá trị cấu
+hình secret không được ghi log.
+
+**Rotation:** revoke key cũ trên OpenAI dashboard, cập nhật secret store, restart
+backend và xác minh health/application flow. Key từng nằm trong Git history hoặc
+artifact được xem là đã lộ dù giá trị trong commit hiện tại đã bị xóa.
 
 ---
 
@@ -531,13 +547,16 @@ graph TB
 
 ### 9.2 Portable DEMO Deployment (Classroom / USB)
 
-Ngoài mô hình SaaS Cloud, hệ thống hỗ trợ **chế độ Portable DEMO** cho việc triển khai offline trong lớp học:
+Ngoài mô hình SaaS Cloud, hệ thống hỗ trợ **chế độ Portable DEMO** trong lớp học.
+Artifact không chứa OpenAI API key. Khi chạy hoàn toàn offline, AI Coach sử dụng
+fallback local; Cloud AI chỉ hoạt động nếu game gọi backend được quản trị tập trung
+hoặc backend chạy trên máy tin cậy đã được inject secret.
 
 ```mermaid
 graph TB
     subgraph DEMO["\U0001F4E6 Portable DEMO Folder"]
         EXE["TypeCraft.API.exe\nSelf-contained win-x64"]
-        CFG["appsettings.json\nAPI Key m\u00E3 h\u00F3a AES-256"]
+        CFG["appsettings.json\nKhông chứa API Key"]
         DB["typecraft.db\nSQLite Database"]
         WWW["wwwroot/\nFrontend Production Build"]
         BAT["run.bat\n1-click start"]
@@ -547,12 +566,12 @@ graph TB
         BAT --> EXE
     end
 
-    subgraph Security["\U0001F512 B\u1EA3o v\u1EC7"]
-        AES["ApiKeyProtector\nAES-256-CBC"]
+    subgraph Security["\U0001F512 Trusted Host Only"]
+        SecretStore["User Secrets / Secret manager /\nEnvironment"]
         KS["LicenseMiddleware\nKill-Switch"]
     end
 
-    EXE --> AES
+    SecretStore --> EXE
     EXE --> KS
     KS -->|X\u00E1c minh 5 ph\u00FAt| OpenAI["\u2601\uFE0F OpenAI API"]
 ```
@@ -562,7 +581,7 @@ graph TB
 TypeCraft/
 └── DEMO/
     ├── TypeCraft.API.exe        (Self-contained, không cần .NET runtime)
-    ├── appsettings.json         (API Key đã mã hóa AES-256)
+    ├── appsettings.json         (Không chứa API Key)
     ├── typecraft.db             (Database + dữ liệu seed)
     ├── wwwroot/                 (Frontend đã build production)
     └── run.bat                  (Click đúp để chơi game)
@@ -571,9 +590,14 @@ TypeCraft/
 **Quy trình đóng gói:**
 1. `npm run build` (Frontend) → Copy vào `wwwroot/`
 2. `dotnet publish -c Release -r win-x64 --self-contained` → Xuất ra DEMO/
-3. Chạy `EncryptKey` tool → Mã hóa API key
-4. Thay `appsettings.json` với key đã mã hóa, xóa `appsettings.Development.json`
-5. Copy `typecraft.db` vào DEMO/
+3. Dùng `appsettings.Production.json` không chứa secret
+4. Xóa `appsettings.Development.json` khỏi artifact
+5. Trên máy quản trị tin cậy, inject key vào backend process từ secret manager/environment; không thực hiện bước này trên máy học sinh
+6. Copy `typecraft.db` vào DEMO/
+
+Nếu DEMO được giao cho người dùng cuối, không thể coi binary, file mã hóa hoặc biến
+môi trường trên máy đó là nơi giữ provider key an toàn. Chọn fallback không Cloud AI
+hoặc route request tới backend TypeCraft do đơn vị vận hành kiểm soát.
 
 ---
 

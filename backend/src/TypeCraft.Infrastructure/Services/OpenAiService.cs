@@ -28,10 +28,10 @@ namespace TypeCraft.Infrastructure.Services
 
         public async Task<(string Message, int InputTokens, int OutputTokens)> GetSteveFeedbackAsync(int wpm, int accuracy, int peckingWarnings, int score, string gameMode, int rhythmScore, string[] weakKeys, string? telexAnalytics = null)
         {
-            var apiKey = ApiKeyProtector.ResolveApiKey(_config["OpenAI:ApiKey"]);
+            var apiKey = OpenAiConfiguration.ResolveApiKey(_config);
             var model = _config["OpenAI:Model"] ?? "gpt-4o-mini";
 
-            if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR_API_KEY")
+            if (string.IsNullOrEmpty(apiKey))
             {
                 _logger.LogWarning("OpenAI API Key is missing or invalid. Using fallback message.");
                 return (GetFallbackMessage(peckingWarnings), 0, 0);

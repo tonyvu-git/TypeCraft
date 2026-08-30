@@ -1,0 +1,15 @@
+**/.git
+**/.github
+**/.vscode
+**/.agents
+**/bin
+**/obj
+**/node_modules
+**/dist
+DEMO
+DEMO.rar
+*.log
+*.bat
+Docs
+tools
+set_openai_key.ps1

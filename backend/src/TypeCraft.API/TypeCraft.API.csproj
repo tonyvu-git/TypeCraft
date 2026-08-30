@@ -17,6 +17,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>TypeCraft.API-8c7803b3-56fd-46c9-a894-b51cc7b59872</UserSecretsId>
   </PropertyGroup>
 
 </Project>

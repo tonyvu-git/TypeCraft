@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = ((import.meta.env.VITE_API_URL as string) || '/api').replace(/\/$/, '');
 
 // --- Types (matching backend DTOs) ---
 
@@ -99,7 +99,7 @@ export interface Analytics {
 
 // --- AI Edge Service Types ---
 
-const AI_EDGE_BASE = 'http://localhost:8001';
+const AI_EDGE_BASE = ((import.meta.env.VITE_AI_EDGE_URL as string) || '').replace(/\/$/, '');
 
 export interface KeystrokeEvent {
   key: string;
@@ -291,6 +291,7 @@ export const apiService = {
   // --- AI Edge Service ---
 
   async analyzeKeystrokes(sessionId: string, userId: string, events: KeystrokeEvent[]): Promise<EdgeAnalysisResult | null> {
+    if (!AI_EDGE_BASE) return null;
     try {
       const res = await fetch(`${AI_EDGE_BASE}/ai/analyze-keystrokes`, {
         method: 'POST',
