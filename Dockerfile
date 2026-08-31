@@ -32,11 +32,8 @@ WORKDIR /src/backend/src/TypeCraft.API
 RUN dotnet publish -c Release -o /app/publish
 
 # Stage 3: Final Runtime Image
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
-
-# Install sqlite runtime dependencies (sqlite3 and libgdiplus if needed)
-RUN apk add --no-cache icu-libs sqlite-libs
 
 COPY --from=dotnet-builder /app/publish .
 
@@ -44,6 +41,8 @@ COPY --from=dotnet-builder /app/publish .
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+ENV DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false
+ENV DOTNET_USE_POLLING_FILE_WATCHER=true
 
 # Expose default port
 EXPOSE 8080

@@ -10,6 +10,8 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
+      - DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false
+      - DOTNET_USE_POLLING_FILE_WATCHER=true
       # (Tuy chon) Inject OpenAI API Key neu muon su dung Steve Coach Cloud AI:
       # - OPENAI_API_KEY=your-api-key-here
     volumes:

@@ -6,6 +6,10 @@ using TypeCraft.Application.Interfaces;
 using TypeCraft.Infrastructure.Data;
 using TypeCraft.Infrastructure.Services;
 
+// Disable inotify FileSystemWatcher in container/cloud environments (Render, AWS, Alpine)
+Environment.SetEnvironmentVariable("DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE", "false");
+Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "true");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // --- Database ---
