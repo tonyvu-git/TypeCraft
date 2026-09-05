@@ -114,9 +114,9 @@ public class GameService : IGameService
 
         // Durability Loss
         string? brokenToolMessage = null;
+        var gameMode = session.Lesson?.GameMode ?? TypeCraft.Domain.Enums.GameMode.DarkCave;
         if (user != null)
         {
-            var gameMode = session.Lesson?.GameMode ?? TypeCraft.Domain.Enums.GameMode.DarkCave;
             Guid? activeToolId = null;
 
             if (gameMode == TypeCraft.Domain.Enums.GameMode.Mining) activeToolId = user.ActivePickaxeId;
@@ -162,7 +162,7 @@ public class GameService : IGameService
                 (int)request.Accuracy, 
                 request.PeckingWarnings, 
                 request.Score, 
-                session.Lesson.GameMode.ToString(),
+                gameMode.ToString(),
                 request.RhythmScore,
                 weakKeys,
                 session.TelexAnalytics);
